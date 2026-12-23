@@ -18,37 +18,36 @@ function RootNavigator() {
   return (
     <>
       <StatusBar style="dark" />
-
+{/*  */}
       <Stack
-        screenOptions={{
-          headerShown: false,
-          animation: 'fade',
-        }}
-      >
-        {/* Always accessible entry point */}
-        <Stack.Screen name="index" />
+  screenOptions={{
+    headerShown: false,
+    animation: 'fade',
+  }}
+>
+  <Stack.Screen name="index" />
 
-        {/* Guest routes */}
-        <Stack.Protected
-          guard={!session}
-          redirectTo="/"
-        >
-          <Stack.Screen name="(auth)" />
-        </Stack.Protected>
+  {/* Guest routes */}
+  <Stack.Protected
+    guard={!session}
+    redirectTo="/(tabs)"
+  >
+    <Stack.Screen name="(auth)" />
+  </Stack.Protected>
 
-        {/* Authenticated routes */}
-        <Stack.Protected
-          guard={!!session}
-          redirectTo="/"
-        >
-          <Stack.Screen name="(tabs)" />
-          <Stack.Screen name="cart" />
-          <Stack.Screen name="checkout" />
-          <Stack.Screen name="wishlist" />
-          <Stack.Screen name="try-on" />
-          <Stack.Screen name="product/[id]" />
-        </Stack.Protected>
-      </Stack>
+  {/* Authenticated routes */}
+  <Stack.Protected
+    guard={!!session}
+    redirectTo="/(auth)/welcome"
+  >
+    <Stack.Screen name="(tabs)" />
+    <Stack.Screen name="cart" />
+    <Stack.Screen name="checkout" />
+    <Stack.Screen name="wishlist" />
+    <Stack.Screen name="try-on" />
+    <Stack.Screen name="product/[id]" />
+  </Stack.Protected>
+</Stack>
     </>
   );
 }

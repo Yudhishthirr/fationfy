@@ -1,28 +1,105 @@
+import {
+  ActivityIndicator,
+  Pressable,
+  ScrollView,
+  Text,
+  View,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Text, View } from 'react-native';
+import { useProfile } from '@/features/profile/hooks/useProfile';
 
 export default function ProfileScreen() {
-  return (
-    <View className="flex-1 bg-nova-paper px-6 pt-16">
-      <Text className="text-3xl font-black text-nova-ink">
-        My Profile<Text className="text-[#83D600]">.</Text>
-      </Text>
+  const { user, isLoading, isLoggingOut, logout } = useProfile();
 
-      <View className="mt-10 items-center rounded-3xl bg-white p-8">
-        <View className="h-20 w-20 items-center justify-center rounded-full bg-[#E8F9CE]">
-          <Text className="text-3xl font-black text-nova-ink">
-            N
-          </Text>
+  if (isLoading) {
+    return (
+      <View className="flex-1 items-center justify-center">
+        <ActivityIndicator size="large" color="#A3FF12" />
+      </View>
+    );
+  }
+
+  const name =
+    user?.user_metadata?.full_name ||
+    user?.user_metadata?.name ||
+    'Nova Member';
+
+  const email = user?.email || 'No email available';
+
+  return (
+    <SafeAreaView className="flex-1 bg-white">
+      <ScrollView
+        contentContainerStyle={{ padding: 20 }}
+        showsVerticalScrollIndicator={false}
+      >
+        <Text className="text-3xl font-bold text-black">
+          Profile
+        </Text>
+
+        {/* User Information */}
+        <View className="mt-6 rounded-2xl bg-[#F3F3EF] p-5">
+          <View className="flex-row items-center gap-4">
+            <View className="h-16 w-16 items-center justify-center rounded-full bg-[#A3FF12]">
+              <Text className="text-2xl font-bold">
+                {name.charAt(0).toUpperCase()}
+              </Text>
+            </View>
+
+            <View className="flex-1">
+              <Text className="text-xs font-semibold text-gray-500">
+                NOVA MEMBER
+              </Text>
+
+              <Text className="mt-1 text-xl font-bold text-black">
+                {name}
+              </Text>
+
+              <Text className="mt-1 text-sm text-gray-500">
+                {email}
+              </Text>
+            </View>
+          </View>
         </View>
 
-        <Text className="mt-4 text-xl font-extrabold text-nova-ink">
-          Welcome to NOVA
+        {/* Account Information */}
+        <Text className="mb-3 mt-8 text-lg font-bold">
+          Account
         </Text>
 
-        <Text className="mt-2 text-sm text-nova-muted">
-          Your personal fashion space.
+        <View className="rounded-2xl border border-gray-200 px-4">
+          <View className="border-b border-gray-200 py-4">
+            <Text className="text-xs text-gray-500">Email address</Text>
+            <Text className="mt-1 font-medium">{email}</Text>
+          </View>
+
+          <View className="py-4">
+            <Text className="text-xs text-gray-500">Account ID</Text>
+            <Text className="mt-1 font-medium" numberOfLines={1}>
+              {user?.id}
+            </Text>
+          </View>
+        </View>
+
+        {/* Logout */}
+        <Pressable
+          onPress={logout}
+          disabled={isLoggingOut}
+          className="mt-8 flex-row items-center justify-center rounded-xl bg-black py-4"
+        >
+          {isLoggingOut ? (
+            <ActivityIndicator color="white" />
+          ) : (
+            <Text className="font-bold text-white">
+              Log out
+            </Text>
+          )}
+        </Pressable>
+
+        <Text className="mt-5 text-center text-xs text-gray-400">
+          NOVA · Your fashion space
         </Text>
-      </View>
-    </View>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
