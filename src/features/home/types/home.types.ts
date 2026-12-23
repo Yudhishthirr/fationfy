@@ -13,11 +13,11 @@ export type Product = {
   categoryName?: string;
 };
 
-export type Banner = {
-  title: string;
-  eyebrow?: string;
-  subtitle?: string;
-  imageUrl?: string;
-  actionLabel?: string;
-  productId?: string;
-};
+// export type Banner = {
+//   title: string;
+//   eyebrow?: string;
+//   subtitle?: string;
+//   imageUrl?: string;
+//   actionLabel?: string;
+//   productId?: string;
+// };

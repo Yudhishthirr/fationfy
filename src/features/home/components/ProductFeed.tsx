@@ -1,10 +1,11 @@
+
 import { Link } from 'expo-router';
 import {
-    ActivityIndicator,
-    Pressable,
-    ScrollView,
-    Text,
-    View,
+  ActivityIndicator,
+  FlatList,
+  Pressable,
+  Text,
+  View,
 } from 'react-native';
 
 import type { Product } from '../types/home.types';
@@ -53,16 +54,19 @@ export default function ProductFeed({
           <ActivityIndicator color="#171815" />
         </View>
       ) : products.length > 0 ? (
-        <ScrollView
-          horizontal
-          className="mt-3"
-          contentContainerClassName="gap-3 px-5 pb-2"
-          showsHorizontalScrollIndicator={false}
-        >
-          {products.slice(0, 10).map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </ScrollView>
+        <FlatList
+          data={products.slice(0, 10)}
+          keyExtractor={(item) => item.id}
+          numColumns={2}
+          scrollEnabled={false}
+          columnWrapperClassName="gap-3"
+          contentContainerClassName="mt-3 px-5 pb-2 gap-4"
+          renderItem={({ item }) => (
+            <View className="flex-1">
+              <ProductCard product={item} />
+            </View>
+          )}
+        />
       ) : (
         <View className="mx-5 mt-3 min-h-[135px] items-center justify-center rounded-[18px] bg-white px-6">
           <Text className="text-center text-xs leading-5 text-nova-muted">
