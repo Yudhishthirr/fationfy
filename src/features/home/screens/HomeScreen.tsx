@@ -3,14 +3,13 @@ import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import ProductFeed from '../../products/components/ProductFeed';
-import CategoryList from '../components/CategoryList';
 import HeroBanner from '../components/HeroBanner';
 import HomeHeader from '../components/HomeHeader';
-import HomeSearchBar from '../components/HomeSearchBar';
 
 import type { Banner } from '@/features/banners/types/banner.types';
 import type { Category } from '@/features/categories/types/category.types';
 import type { Product } from '@/features/products/types/product.types';
+import CategoryList from '../components/CategoryList';
 
 
 
@@ -67,7 +66,7 @@ export default function HomeScreen({
         <View className="px-5 pt-2">
           <HomeHeader />
 
-          <HomeSearchBar />
+          {/* <HomeSearchBar /> */}
 
           <CategoryList
             categories={categories}
