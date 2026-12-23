@@ -4,8 +4,10 @@ export type Product = {
   name: string;
   slug: string;
   description?: string;
-  price: string;
-  compareAtPrice?: string;
+  price: number;
+  compareAtPrice: number | null;
   imageUrl?: string;
   sizes: string[];
+  isActive: boolean;
+  createdAt: string;
 };

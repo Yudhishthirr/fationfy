@@ -28,24 +28,23 @@ function getText(
     : undefined;
 }
 
-export function mapProduct(row: ProductRow): Product {
+
+
+export function mapProduct(row: any): Product {
   return {
-    id: getText(row, ['id', 'product_id', 'slug']) ?? '',
-    name: getText(row, ['name', 'title', 'product_name']) ?? 'NOVA essential',
-    imageUrl: getText(row, [
-      'image_url',
-      'image',
-      'thumbnail_url',
-      'cover_image',
-      'photo_url',
-    ]),
-    price: getText(row, ['price', 'sale_price', 'amount']),
-    compareAtPrice: getText(row, [
-      'compare_at_price',
-      'original_price',
-      'list_price',
-    ]),
-    categoryId: getText(row, ['category_id']),
-    categoryName: getText(row, ['category_name']),
+    id: row.id,
+    categoryId: row.category_id,
+    name: row.name,
+    slug: row.slug,
+    description: row.description,
+    price: Number(row.price),
+    compareAtPrice:
+      row.compare_at_price != null
+        ? Number(row.compare_at_price)
+        : null,
+    imageUrl: row.image_url,
+    sizes: Array.isArray(row.sizes) ? row.sizes : [],
+    isActive: row.is_active ?? true,
+    createdAt: row.created_at,
   };
 }

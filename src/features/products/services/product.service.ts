@@ -1,6 +1,6 @@
+import type { Product } from '@/features/products/types/product.types';
 import { getSupabaseClient } from '@/lib/supabase';
 import { mapProduct } from '../mappers/product.mapper';
-import type { Product } from '../types/product.types';
 
 export async function fetchProducts(): Promise<Product[]> {
   const supabase = getSupabaseClient();
@@ -18,4 +18,35 @@ export async function fetchProducts(): Promise<Product[]> {
   if (error) throw error;
 
   return (data ?? []).map((row) => mapProduct(row));
+}
+
+
+export async function fetchProductById(
+  productId: string,
+): Promise<Product> {
+  const supabase = getSupabaseClient();
+
+  if (!supabase) {
+    throw new Error('Supabase is not configured.');
+  }
+
+  const { data, error } = await supabase
+    .from('products')
+    .select('*')
+    .eq('id', productId)
+    .eq('is_active', true)
+    .single();
+
+  if (error) throw error;
+
+  console.log('SUPABASE PRODUCT:', data);
+console.log('SUPABASE SIZES:', data.sizes);
+
+const product = mapProduct(data);
+
+console.log('MAPPED PRODUCT:', product);
+console.log('MAPPED SIZES:', product.sizes);
+
+return product;
+
 }
