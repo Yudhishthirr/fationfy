@@ -2,11 +2,11 @@ import { useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import ProductFeed from '../../products/components/ProductFeed';
 import CategoryList from '../components/CategoryList';
 import HeroBanner from '../components/HeroBanner';
 import HomeHeader from '../components/HomeHeader';
 import HomeSearchBar from '../components/HomeSearchBar';
-import ProductFeed from '../components/ProductFeed';
 
 import type { Banner } from '@/features/banners/types/banner.types';
 import type { Category } from '@/features/categories/types/category.types';
@@ -47,7 +47,7 @@ export default function HomeScreen({
     return products.filter(
       (product) =>
         product.categoryId === category.id ||
-        product.categoryName?.toLowerCase() ===
+        product.name?.toLowerCase() ===
           category.label.toLowerCase(),
     );
   }, [categories, products, selectedCategory]);

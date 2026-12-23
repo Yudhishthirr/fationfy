@@ -1,9 +1,11 @@
 export type Product = {
   id: string;
+  categoryId: string | null;
   name: string;
-  imageUrl?: string;
-  price?: string;
+  slug: string;
+  description?: string;
+  price: string;
   compareAtPrice?: string;
-  categoryId?: string;
-  categoryName?: string;
+  imageUrl?: string;
+  sizes: string[];
 };

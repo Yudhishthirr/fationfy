@@ -8,7 +8,8 @@ import {
   View,
 } from 'react-native';
 
-import type { Product } from '../types/home.types';
+// import type { Product } from '../../home/types/home.types';
+import type { Product } from '@/features/products/types/product.types';
 import ProductCard from './ProductCard';
 
 type Props = {

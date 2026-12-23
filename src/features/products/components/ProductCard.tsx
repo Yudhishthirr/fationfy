@@ -2,7 +2,7 @@ import { Image } from 'expo-image';
 import { Link } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 
-import type { Product } from '../types/home.types';
+import type { Product } from '@/features/products/types/product.types';
 
 type Props = {
   product: Product;
