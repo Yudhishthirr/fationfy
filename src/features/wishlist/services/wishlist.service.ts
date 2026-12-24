@@ -27,6 +27,7 @@ export async function fetchWishlist(): Promise<WishlistItem[]> {
       user_id,
       product_id,
       size,
+      quantity,
       created_at,
       product:products (*)
     `)
@@ -42,6 +43,7 @@ export async function fetchWishlist(): Promise<WishlistItem[]> {
       userId: item.user_id,
       productId: item.product_id,
       size: item.size,
+      quantity: item.quantity,
       createdAt: item.created_at,
       product: mapProduct(item.product),
     }));
@@ -73,6 +75,7 @@ export async function addToWishlist(
         user_id: user.id,
         product_id: productId,
         size: size,
+        quantity: 1,
       },
       {
         onConflict: 'user_id,product_id',

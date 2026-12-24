@@ -54,6 +54,7 @@ const handleWishlist = async () => {
 
     router.replace('/wishlist');
   } catch (error) {
+    console.error('Error adding to wishlist:', error);
     Alert.alert(
       'Wishlist',
       error instanceof Error

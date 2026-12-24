@@ -73,7 +73,7 @@ export default function WishlistCard({
           Size: {item.size}
         </Text>
         <Text className="mt-2 text-[11px] text-nova-muted">
-          Qty: 1
+          Qty: {item.quantity}
         </Text>
         <View className="mt-auto flex-row items-center justify-between">
           <Pressable
