@@ -8,6 +8,8 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useProfile } from '@/features/profile/hooks/useProfile';
+import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
 
 export default function ProfileScreen() {
   const { user, isLoading, isLoggingOut, logout } = useProfile();
@@ -80,7 +82,39 @@ export default function ProfileScreen() {
             </Text>
           </View>
         </View>
+{/* My Orders */}
+<Text className="mb-3 mt-8 text-lg font-bold">
+  Shopping
+</Text>
 
+<Pressable
+  onPress={() => router.push('/orders')}
+  className="flex-row items-center rounded-2xl border border-gray-200 p-4"
+>
+  <View className="h-11 w-11 items-center justify-center rounded-xl bg-[#F3F3EF]">
+    <Ionicons
+      name="bag-handle-outline"
+      size={21}
+      color="#171815"
+    />
+  </View>
+
+  <View className="ml-3 flex-1">
+    <Text className="text-sm font-bold text-black">
+      My Orders
+    </Text>
+
+    <Text className="mt-1 text-xs text-gray-500">
+      Track, manage and view your orders
+    </Text>
+  </View>
+
+  <Ionicons
+    name="chevron-forward"
+    size={18}
+    color="#85867F"
+  />
+</Pressable>
         {/* Logout */}
         <Pressable
           onPress={logout}
