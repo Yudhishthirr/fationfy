@@ -1,12 +1,9 @@
 
-import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { Link } from 'expo-router';
-import { useRef } from 'react';
-import { Alert, Animated, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import type { Product } from '@/features/products/types/product.types';
-import { useWishlist } from '@/features/wishlist/hooks/useWishlist';
 
 type Props = {
   product: Product;
@@ -22,53 +19,53 @@ function formatPrice(value?: number | null) {
 }
 
 export default function ProductCard({ product }: Props) {
-  const {
-    data: wishlist = [],
-    addToWishlist,
-    removeFromWishlist,
-  } = useWishlist();
+  // const {
+  //   data: wishlist = [],
+  //   addToWishlist,
+  //   removeFromWishlist,
+  // } = useWishlist();
 
-  const scale = useRef(new Animated.Value(1)).current;
+  // const scale = useRef(new Animated.Value(1)).current;
 
-  const isWishlisted = wishlist.some(
-    (item) => item.productId === product.id,
-  );
+  // const isWishlisted = wishlist.some(
+  //   (item) => item.productId === product.id,
+  // );
 
-  const animateHeart = () => {
-    Animated.sequence([
-      Animated.spring(scale, {
-        toValue: 1.35,
-        useNativeDriver: true,
-        speed: 40,
-        bounciness: 12,
-      }),
-      Animated.spring(scale, {
-        toValue: 1,
-        useNativeDriver: true,
-        speed: 20,
-        bounciness: 8,
-      }),
-    ]).start();
-  };
+  // const animateHeart = () => {
+  //   Animated.sequence([
+  //     Animated.spring(scale, {
+  //       toValue: 1.35,
+  //       useNativeDriver: true,
+  //       speed: 40,
+  //       bounciness: 12,
+  //     }),
+  //     Animated.spring(scale, {
+  //       toValue: 1,
+  //       useNativeDriver: true,
+  //       speed: 20,
+  //       bounciness: 8,
+  //     }),
+  //   ]).start();
+  // };
 
-  const handleWishlist = async () => {
-    animateHeart();
+  // const handleWishlist = async () => {
+  //   animateHeart();
 
-    try {
-      if (isWishlisted) {
-        await removeFromWishlist(product.id);
-      } else {
-        await addToWishlist(product.id);
-      }
-    } catch (error) {
-      Alert.alert(
-        'Wishlist',
-        error instanceof Error
-          ? error.message
-          : 'Unable to update your wishlist.',
-      );
-    }
-  };
+  //   try {
+  //     if (isWishlisted) {
+  //       await removeFromWishlist(product.id);
+  //     } else {
+  //       await addToWishlist(product.id);
+  //     }
+  //   } catch (error) {
+  //     Alert.alert(
+  //       'Wishlist',
+  //       error instanceof Error
+  //         ? error.message
+  //         : 'Unable to update your wishlist.',
+  //     );
+  //   }
+  // };
 
   return (
     <Link href={`/product/${product.id}`} asChild>
@@ -92,27 +89,7 @@ export default function ProductCard({ product }: Props) {
           )}
 
           {/* Wishlist Button */}
-          <Pressable
-            onPress={(event) => {
-              event.stopPropagation();
-              void handleWishlist();
-            }}
-            className="absolute right-2 top-2 h-8 w-8 items-center justify-center rounded-full bg-white/95"
-            accessibilityRole="button"
-            accessibilityLabel={
-              isWishlisted
-                ? `Remove ${product.name} from wishlist`
-                : `Add ${product.name} to wishlist`
-            }
-          >
-            <Animated.View style={{ transform: [{ scale }] }}>
-              <Ionicons
-                name={isWishlisted ? 'heart' : 'heart-outline'}
-                size={19}
-                color={isWishlisted ? '#E54862' : '#171815'}
-              />
-            </Animated.View>
-          </Pressable>
+          
         </View>
 
         {/* Product Information */}

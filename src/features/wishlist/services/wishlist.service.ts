@@ -26,6 +26,7 @@ export async function fetchWishlist(): Promise<WishlistItem[]> {
       id,
       user_id,
       product_id,
+      size,
       created_at,
       product:products (*)
     `)
@@ -40,6 +41,7 @@ export async function fetchWishlist(): Promise<WishlistItem[]> {
       id: item.id,
       userId: item.user_id,
       productId: item.product_id,
+      size: item.size,
       createdAt: item.created_at,
       product: mapProduct(item.product),
     }));
@@ -47,6 +49,7 @@ export async function fetchWishlist(): Promise<WishlistItem[]> {
 
 export async function addToWishlist(
   productId: string,
+  size: string
 ): Promise<void> {
   const supabase = getSupabaseClient();
 
@@ -69,6 +72,7 @@ export async function addToWishlist(
       {
         user_id: user.id,
         product_id: productId,
+        size: size,
       },
       {
         onConflict: 'user_id,product_id',

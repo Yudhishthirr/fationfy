@@ -5,28 +5,17 @@ import { Pressable, Text, View } from 'react-native';
 
 export default function WishlistHeader() {
   return (
-    <View className="h-[52px] flex-row items-center justify-between px-5">
-      <View className="flex-row items-center gap-3">
-        <Pressable
-          onPress={() => router.back()}
-          className="h-9 w-9 items-center justify-center rounded-full bg-white"
-          accessibilityLabel="Go back"
-        >
-          <Ionicons name="arrow-back" size={20} color="#171815" />
-        </Pressable>
-
-        <Text className="text-[21px] font-black tracking-[-0.5px] text-nova-ink">
-          Wishlist
-        </Text>
-      </View>
-
+    <View className="flex-row items-center gap-3 py-3">
       <Pressable
-        onPress={() => router.push('/cart')}
-        className="h-9 w-9 items-center justify-center rounded-full bg-white"
-        accessibilityLabel="Open shopping bag"
+        onPress={() => router.back()}
+        className="h-10 w-10 items-center justify-center rounded-full bg-[#F2F2EE]"
       >
-        <Ionicons name="bag-outline" size={20} color="#171815" />
+        <Ionicons name="arrow-back" size={20} color="#171815" />
       </Pressable>
+
+      <Text className="text-[21px] font-extrabold text-nova-ink">
+        Your bag
+      </Text>
     </View>
   );
 }

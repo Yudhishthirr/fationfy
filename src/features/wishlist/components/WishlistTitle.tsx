@@ -2,22 +2,22 @@
 import { Text, View } from 'react-native';
 
 type Props = {
-  count: number;
+  itemCount: number;
 };
 
-export default function WishlistTitle({ count }: Props) {
+export default function WishlistTitle({ itemCount }: Props) {
   return (
-    <View className="mt-4 px-5">
-      <Text className="text-[9px] font-extrabold tracking-[1.5px] text-nova-muted">
-        NOVA / SAVED EDIT
+    <View className="mb-5 mt-3">
+      <Text className="text-[10px] font-extrabold tracking-[2px] text-nova-muted">
+        NOVA / SHOPPING BAG
       </Text>
 
-      <Text className="mt-2 text-[35px] font-black leading-[40px] tracking-[-1.5px] text-nova-ink">
-        Keepers
+      <Text className="mt-2 text-[34px] font-black tracking-tight text-nova-ink">
+        In the bag
       </Text>
 
-      <Text className="mt-1 text-[12px] text-nova-muted">
-        {count} saved {count === 1 ? 'piece' : 'pieces'}
+      <Text className="mt-1 text-sm text-nova-muted">
+        {itemCount} {itemCount === 1 ? 'piece' : 'pieces'} ready to go
       </Text>
     </View>
   );

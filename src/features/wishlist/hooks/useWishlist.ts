@@ -1,15 +1,17 @@
 
 import {
-    useMutation,
-    useQuery,
-    useQueryClient,
+  useMutation,
+  useQuery,
+  useQueryClient,
 } from '@tanstack/react-query';
 
 import {
-    addToWishlist,
-    fetchWishlist,
-    removeFromWishlist,
+  addToWishlist,
+  fetchWishlist,
+  removeFromWishlist,
 } from '../services/wishlist.service';
+
+
 
 export const wishlistQueryKey = ['wishlist'];
 
@@ -22,15 +24,29 @@ export function useWishlist() {
     staleTime: 5 * 60 * 1000,
   });
 
+  // const addMutation = useMutation({
+  //   mutationFn: addToWishlist,
+  //   onSuccess: () => {
+  //     queryClient.invalidateQueries({
+  //       queryKey: wishlistQueryKey,
+  //     });
+  //   },
+  // });
   const addMutation = useMutation({
-    mutationFn: addToWishlist,
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: wishlistQueryKey,
-      });
-    },
-  });
+  mutationFn: ({
+    productId,
+    size,
+  }: {
+    productId: string;
+    size: string;
+  }) => addToWishlist(productId, size),
 
+  onSuccess: () => {
+    queryClient.invalidateQueries({
+      queryKey: wishlistQueryKey,
+    });
+  },
+});
   const removeMutation = useMutation({
     mutationFn: removeFromWishlist,
     onSuccess: () => {

@@ -3,22 +3,22 @@ import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import {
-    ActivityIndicator,
-    Alert,
-    Pressable,
-    ScrollView,
-    Text,
-    View,
+  ActivityIndicator,
+  Alert,
+  Pressable,
+  ScrollView,
+  Text,
+  View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-
-import { useProductDetails } from '@/features/products/hooks/useProducts';
 
 import AddToBagButton from '@/features/products/components/AddToBagButton';
 import ProductDetails from '@/features/products/components/ProductDetails';
 import ProductGallery from '@/features/products/components/ProductGallery';
 import ProductInfo from '@/features/products/components/ProductInfo';
 import SizeSelector from '@/features/products/components/SizeSelector';
+import { useProductDetails } from '@/features/products/hooks/useProducts';
+import { useWishlist } from '@/features/wishlist/hooks/useWishlist';
 
 export default function ProductDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -31,8 +31,40 @@ export default function ProductDetailsScreen() {
     refetch,
   } = useProductDetails(id);
 
-  const [selectedSize, setSelectedSize] = useState<string | null>(null);
+  const {
+  addToWishlist,
+} = useWishlist();
 
+  const [selectedSize, setSelectedSize] = useState<string | null>(null);
+  console.log('Selected Size:', selectedSize);
+
+
+
+const handleWishlist = async () => {
+  if (!selectedSize) {
+    Alert.alert('Select size', 'Please select a size first.');
+    return;
+  }
+
+  try {
+    await addToWishlist({
+      productId: id,
+      size: selectedSize,
+    });
+
+    router.replace('/wishlist');
+  } catch (error) {
+    Alert.alert(
+      'Wishlist',
+      error instanceof Error
+        ? error.message
+        : 'Unable to update your wishlist.',
+    );
+  }
+};
+
+
+  
   if (isLoading) {
     return (
       <SafeAreaView className="flex-1 items-center justify-center bg-nova-paper">
@@ -148,14 +180,15 @@ export default function ProductDetailsScreen() {
       {/* Fixed Bottom Button */}
       <AddToBagButton
         selectedSize={selectedSize}
-        onPress={() => {
-          if (!selectedSize) return;
+        onPress={handleWishlist}
+        // onPress={() => {
+        //   if (!selectedSize) return;
 
-          Alert.alert(
-            'Size selected',
-            `${product.name} (${selectedSize}) is ready to add to your bag. Cart integration is coming next.`,
-          );
-        }}
+        //   Alert.alert(
+        //     'Size selected',
+        //     `${product.name} (${selectedSize}) is ready to add to your bag. Cart integration is coming next.`,
+        //   );
+        // }}
       />
     </SafeAreaView>
   );
