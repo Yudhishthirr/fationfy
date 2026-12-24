@@ -6,15 +6,22 @@ import {
   Pressable,
   ScrollView,
   Text,
-  TextInput,
   View,
 } from 'react-native';
 
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
 
+import { useCreateOrder } from '@/features/orders/hooks/useOrders';
 import { useWishlist } from '@/features/wishlist/hooks/useWishlist';
+
+import CheckoutDelivery, {
+  type DeliveryDetails,
+} from '@/features/checkout/components/CheckoutDelivery';
 
 import CheckoutPayment, {
   type PaymentMethod,
@@ -25,19 +32,20 @@ import CheckoutOrderSummary from '@/features/checkout/components/CheckoutOrderSu
 export default function CheckoutScreen() {
   const insets = useSafeAreaInsets();
 
-  const {
-    data: items = [],
-    isLoading,
-  } = useWishlist();
+  const { data: items = [], isLoading } = useWishlist();
+  const createOrderMutation = useCreateOrder();
 
   const [paymentMethod, setPaymentMethod] =
     useState<PaymentMethod>('card');
 
-  const [name, setName] = useState('');
-  const [phone, setPhone] = useState('');
-  const [address, setAddress] = useState('');
-
-  const [isPlacingOrder, setIsPlacingOrder] = useState(false);
+  const [delivery, setDelivery] = useState<DeliveryDetails>({
+    name: '',
+    phone: '',
+    address: '',
+    city: '',
+    state: '',
+    pincode: '',
+  });
 
   const subtotal = items.reduce(
     (total, item) =>
@@ -52,37 +60,83 @@ export default function CheckoutScreen() {
     0
   );
 
+  function handleDeliveryChange(
+    field: keyof DeliveryDetails,
+    value: string
+  ) {
+    setDelivery((previous) => ({
+      ...previous,
+      [field]: value,
+    }));
+  }
+
   function handlePlaceOrder() {
     if (items.length === 0) {
       Alert.alert('Your bag is empty', 'Add products before checkout.');
       return;
     }
 
-    if (!name.trim() || !phone.trim() || !address.trim()) {
+    const hasMissingDetails = Object.values(delivery).some(
+      (value) => !value.trim()
+    );
+
+    if (hasMissingDetails) {
       Alert.alert(
-        'Delivery address required',
-        'Please enter your name, phone number and delivery address.'
+        'Delivery details required',
+        'Please complete all delivery address fields.'
       );
       return;
     }
 
-    if (!/^[0-9]{10}$/.test(phone.trim())) {
-      Alert.alert(
-        'Invalid phone number',
-        'Please enter a valid 10-digit phone number.'
-      );
+    if (!/^[0-9]{10}$/.test(delivery.phone.trim())) {
+      Alert.alert('Invalid phone number', 'Enter a valid 10-digit phone number.');
       return;
     }
 
-    Alert.alert(
-      'Checkout UI ready',
-      `Selected payment: ${
-        paymentMethod === 'card'
-          ? 'Card (Visa)'
-          : paymentMethod === 'upi'
-            ? 'UPI'
-            : 'Cash on delivery'
-      }.\n\nOrder placement and payment processing still need to be connected.`
+    if (!/^[0-9]{6}$/.test(delivery.pincode.trim())) {
+      Alert.alert('Invalid PIN code', 'Enter a valid 6-digit PIN code.');
+      return;
+    }
+
+    createOrderMutation.mutate(
+      {
+        payment_method: paymentMethod,
+        address: {
+          name: delivery.name.trim(),
+          phone: delivery.phone.trim(),
+          address: delivery.address.trim(),
+          city: delivery.city.trim(),
+          state: delivery.state.trim(),
+          pincode: delivery.pincode.trim(),
+        },
+        items: items.map((item) => ({
+          product_id: item.productId,
+          quantity: Number(item.quantity || 1),
+          size: item.size ?? null,
+        })),
+      },
+      {
+        onSuccess: (result) => {
+          Alert.alert(
+            'Order placed successfully!',
+            `Your order ${result.order.order_number} has been created.`,
+            [
+              {
+                text: 'OK',
+                onPress: () => router.back(),
+              },
+            ]
+          );
+        },
+        onError: (error) => {
+          Alert.alert(
+            'Order failed',
+            error instanceof Error
+              ? error.message
+              : 'Something went wrong. Please try again.'
+          );
+        },
+      }
     );
   }
 
@@ -116,11 +170,7 @@ export default function CheckoutScreen() {
               onPress={() => router.back()}
               className="h-10 w-10 items-center justify-center rounded-full bg-[#F2F2EE]"
             >
-              <Ionicons
-                name="arrow-back"
-                size={20}
-                color="#171815"
-              />
+              <Ionicons name="arrow-back" size={20} color="#171815" />
             </Pressable>
 
             <Text className="text-[21px] font-extrabold text-nova-ink">
@@ -129,11 +179,7 @@ export default function CheckoutScreen() {
           </View>
 
           <View className="h-9 w-9 items-center justify-center rounded-full bg-[#F2F2EE]">
-            <Ionicons
-              name="lock-closed-outline"
-              size={16}
-              color="#171815"
-            />
+            <Ionicons name="lock-closed-outline" size={16} color="#171815" />
           </View>
         </View>
 
@@ -152,50 +198,11 @@ export default function CheckoutScreen() {
           </Text>
         </View>
 
-        {/* Delivery Address */}
-        <View>
-          <Text className="mb-3 text-[10px] font-extrabold tracking-[1.5px] text-nova-muted">
-            DELIVERY ADDRESS
-          </Text>
-
-          <View className="gap-3 rounded-xl bg-[#F2F2EE] p-3">
-            <View className="flex-row items-center gap-2">
-              <Ionicons name="location-outline" size={17} color="#171815" />
-              <Text className="text-[12px] font-extrabold text-nova-ink">
-                Delivery details
-              </Text>
-            </View>
-
-            <TextInput
-              value={name}
-              onChangeText={setName}
-              placeholder="Full name"
-              placeholderTextColor="#85867F"
-              className="h-10 rounded-lg bg-white px-3 text-xs text-nova-ink"
-            />
-
-            <TextInput
-              value={phone}
-              onChangeText={setPhone}
-              placeholder="10-digit phone number"
-              placeholderTextColor="#85867F"
-              keyboardType="phone-pad"
-              maxLength={10}
-              className="h-10 rounded-lg bg-white px-3 text-xs text-nova-ink"
-            />
-
-            <TextInput
-              value={address}
-              onChangeText={setAddress}
-              placeholder="House no., street, area, city, PIN code"
-              placeholderTextColor="#85867F"
-              multiline
-              numberOfLines={3}
-              textAlignVertical="top"
-              className="min-h-[76px] rounded-lg bg-white px-3 py-3 text-xs text-nova-ink"
-            />
-          </View>
-        </View>
+        {/* Delivery */}
+        <CheckoutDelivery
+          value={delivery}
+          onChange={handleDeliveryChange}
+        />
 
         {/* Payment */}
         <CheckoutPayment
@@ -208,7 +215,6 @@ export default function CheckoutScreen() {
           items={items}
           subtotal={subtotal}
         />
-
       </ScrollView>
 
       {/* Fixed Bottom Button */}
@@ -232,18 +238,20 @@ export default function CheckoutScreen() {
 
         <Pressable
           onPress={handlePlaceOrder}
-          disabled={isPlacingOrder || items.length === 0}
+          disabled={createOrderMutation.isPending || items.length === 0}
           className="h-[46px] flex-row items-center justify-center gap-2 rounded-xl bg-[#A3FF12]"
         >
-          <Text className="text-[13px] font-extrabold text-[#171815]">
-            Place order · ₹{subtotal.toLocaleString('en-IN')}
-          </Text>
+          {createOrderMutation.isPending ? (
+            <ActivityIndicator color="#171815" />
+          ) : (
+            <>
+              <Text className="text-[13px] font-extrabold text-[#171815]">
+                Place order · ₹{subtotal.toLocaleString('en-IN')}
+              </Text>
 
-          <Ionicons
-            name="arrow-forward"
-            size={17}
-            color="#171815"
-          />
+              <Ionicons name="arrow-forward" size={17} color="#171815" />
+            </>
+          )}
         </Pressable>
       </View>
     </SafeAreaView>

@@ -1,4 +1,3 @@
-
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, Text, View } from 'react-native';
 
@@ -9,24 +8,29 @@ type Props = {
   onSelect: (method: PaymentMethod) => void;
 };
 
-const methods = [
+const paymentOptions: {
+  id: PaymentMethod;
+  title: string;
+  description: string;
+  icon: keyof typeof Ionicons.glyphMap;
+}[] = [
   {
-    id: 'card' as const,
-    title: 'Card (Visa)',
-    subtitle: 'Credit or debit card',
-    icon: 'card-outline' as const,
+    id: 'card',
+    title: 'Credit / Debit Card',
+    description: 'Pay securely using your card',
+    icon: 'card-outline',
   },
   {
-    id: 'upi' as const,
+    id: 'upi',
     title: 'UPI',
-    subtitle: 'Google Pay, PhonePe, Paytm',
-    icon: 'phone-portrait-outline' as const,
+    description: 'Google Pay, PhonePe, Paytm',
+    icon: 'phone-portrait-outline',
   },
   {
-    id: 'cod' as const,
-    title: 'Cash on delivery',
-    subtitle: 'Pay when your order arrives',
-    icon: 'cash-outline' as const,
+    id: 'cod',
+    title: 'Cash on Delivery',
+    description: 'Pay when your order arrives',
+    icon: 'cash-outline',
   },
 ];
 
@@ -40,23 +44,23 @@ export default function CheckoutPayment({
         PAYMENT METHOD
       </Text>
 
-      <View className="gap-2">
-        {methods.map((method) => {
-          const active = selected === method.id;
+      <View className="gap-3">
+        {paymentOptions.map((option) => {
+          const isSelected = selected === option.id;
 
           return (
             <Pressable
-              key={method.id}
-              onPress={() => onSelect(method.id)}
-              className={`flex-row items-center gap-3 rounded-xl border p-3 ${
-                active
-                  ? 'border-[#A3FF12] bg-[#F7FBEF]'
-                  : 'border-transparent bg-[#F2F2EE]'
+              key={option.id}
+              onPress={() => onSelect(option.id)}
+              className={`flex-row items-center rounded-xl border p-3 ${
+                isSelected
+                  ? 'border-[#A3FF12] bg-[#F7FFE9]'
+                  : 'border-[#E8E8E3] bg-white'
               }`}
             >
-              <View className="h-10 w-10 items-center justify-center rounded-full bg-white">
+              <View className="mr-3 h-10 w-10 items-center justify-center rounded-lg bg-[#F2F2EE]">
                 <Ionicons
-                  name={method.icon}
+                  name={option.icon}
                   size={19}
                   color="#171815"
                 />
@@ -64,25 +68,23 @@ export default function CheckoutPayment({
 
               <View className="flex-1">
                 <Text className="text-[12px] font-extrabold text-nova-ink">
-                  {method.title}
+                  {option.title}
                 </Text>
 
                 <Text className="mt-1 text-[10px] text-nova-muted">
-                  {method.subtitle}
+                  {option.description}
                 </Text>
               </View>
 
-              <View
-                className={`h-[19px] w-[19px] items-center justify-center rounded-full border ${
-                  active
-                    ? 'border-[#171815]'
-                    : 'border-[#BDBDB5]'
-                }`}
-              >
-                {active && (
-                  <View className="h-[9px] w-[9px] rounded-full bg-[#171815]" />
-                )}
-              </View>
+              <Ionicons
+                name={
+                  isSelected
+                    ? 'radio-button-on'
+                    : 'radio-button-off'
+                }
+                size={20}
+                color={isSelected ? '#171815' : '#85867F'}
+              />
             </Pressable>
           );
         })}
