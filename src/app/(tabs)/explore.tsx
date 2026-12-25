@@ -1,6 +1,7 @@
 
 import { useMemo, useState } from 'react';
 import {
+  ActivityIndicator,
   Pressable,
   ScrollView,
   Text,
@@ -16,7 +17,7 @@ import ProductFeed from '@/features/products/components/ProductFeed';
 import ProductSearchBar from '@/features/products/components/ProductSearchBar';
 
 import {
-  useProducts,
+  useInfiniteProducts,
   useProductSearch,
 } from '@/features/products/hooks/useProducts';
 
@@ -24,26 +25,38 @@ export default function ExploreScreen() {
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [searchText, setSearchText] = useState('');
 
-  const {
-    data: products = [],
-    isLoading,
-    error: productsError,
-  } = useProducts();
-
   const { data: categories = [] } = useCategories();
 
+  // Paginated products
+  const {
+    data: productPages,
+    isLoading: isProductsLoading,
+    error: productsError,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useInfiniteProducts();
+
+  // Search products
   const {
     data: searchResults = [],
+    isLoading: isSearchLoading,
     isFetching: isSearching,
     error: searchError,
   } = useProductSearch(searchText);
 
   const isSearchActive = searchText.trim().length >= 2;
 
-  // Use search results when searching
+  // Flatten paginated products
+  const allProducts = useMemo(
+    () => productPages?.pages.flat() ?? [],
+    [productPages]
+  );
+
+  // Select products or search results
   const currentProducts = isSearchActive
     ? searchResults
-    : products;
+    : allProducts;
 
   // Apply category filter
   const filteredProducts = useMemo(() => {
@@ -56,7 +69,9 @@ export default function ExploreScreen() {
     );
   }, [currentProducts, selectedCategory]);
 
-  const currentLoading = isLoading || (isSearchActive && isSearching);
+  const currentLoading = isSearchActive
+    ? isSearchLoading || isSearching
+    : isProductsLoading;
 
   const currentError = isSearchActive
     ? searchError
@@ -124,13 +139,6 @@ export default function ExploreScreen() {
           onChangeText={setSearchText}
         />
 
-        {/* Categories */}
-        {/* <CategoryList
-          categories={categories}
-          selectedCategory={selectedCategory}
-          onSelectCategory={setSelectedCategory}
-        /> */}
-
         {/* Search Results Heading */}
         <View className="mt-5 flex-row items-center justify-between px-5">
           <Text className="text-[16px] font-black text-nova-ink">
@@ -139,8 +147,8 @@ export default function ExploreScreen() {
 
           <Text className="text-[11px] font-medium text-nova-muted">
             {currentLoading
-              ? 'Searching...'
-              : `${filteredProducts.length} items`}
+              ? 'Loading...'
+              : `${filteredProducts.length} items loaded`}
           </Text>
         </View>
 
@@ -149,13 +157,42 @@ export default function ExploreScreen() {
           products={filteredProducts}
           isLoading={currentLoading}
           error={currentError?.message}
-          // showHeader={false}
-          // limit={0}
+          showHeader={false}
+          limit={0}
         />
 
+        {/* Load More */}
+        {!isSearchActive &&
+          !isProductsLoading &&
+          hasNextPage && (
+            <Pressable
+              onPress={() => fetchNextPage()}
+              disabled={isFetchingNextPage}
+              className="mx-5 mt-4 h-12 items-center justify-center rounded-xl bg-[#F2F2EE]"
+            >
+              {isFetchingNextPage ? (
+                <ActivityIndicator color="#171815" />
+              ) : (
+                <Text className="text-xs font-bold text-nova-ink">
+                  Load More
+                </Text>
+              )}
+            </Pressable>
+          )}
+
+        {/* End of products */}
+        {!isSearchActive &&
+          !hasNextPage &&
+          !isProductsLoading &&
+          allProducts.length > 0 && (
+            <Text className="px-5 pt-5 text-center text-[10px] font-bold tracking-[1.5px] text-nova-muted">
+              YOU'VE SEEN IT ALL · NOVA
+            </Text>
+          )}
+
         {/* Footer */}
-        {!currentLoading && filteredProducts.length > 0 && (
-          <Text className="px-5 pt-5 text-[10px] font-bold tracking-[1.5px] text-nova-muted">
+        {isSearchActive && !currentLoading && filteredProducts.length > 0 && (
+          <Text className="px-5 pt-5 text-center text-[10px] font-bold tracking-[1.5px] text-nova-muted">
             DISCOVERED AT NOVA
           </Text>
         )}

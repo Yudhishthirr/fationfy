@@ -1,15 +1,40 @@
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
-import { fetchProductById, fetchProducts, searchProducts } from '../services/product.service';
+import { fetchProductById, fetchProducts, fetchProductsPaginated, searchProducts } from '../services/product.service';
 
-export function useProducts() {
-  return useQuery({
-    queryKey: ['products'],
-    queryFn: fetchProducts,
+
+import { useInfiniteQuery } from '@tanstack/react-query';
+
+
+export function useInfiniteProducts() {
+  return useInfiniteQuery({
+    queryKey: ['products', 'paginated'],
+
+    queryFn: ({ pageParam }) =>
+      fetchProductsPaginated(pageParam, 10),
+
+    initialPageParam: 0,
+
+    getNextPageParam: (lastPage, allPages) => {
+      if (lastPage.length < 10) {
+        return undefined;
+      }
+
+      return allPages.length;
+    },
+
     staleTime: 5 * 60 * 1000,
   });
 }
 
+
+export function useProducts(limit = 2) {
+  return useQuery({
+    queryKey: ['products', limit],
+    queryFn: () => fetchProducts(limit),
+    staleTime: 5 * 60 * 1000,
+  });
+}
 export function useProductDetails(productId: string) {
   return useQuery({
     queryKey: ['product', productId],
