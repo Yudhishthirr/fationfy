@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 
@@ -17,7 +18,12 @@ export default function HomeHeader() {
           accessibilityRole="button"
           accessibilityLabel="Open wishlist"
         >
-          <Text className="text-[20px] text-nova-ink">♡</Text>
+          {/* <Text className="text-[20px] text-nova-ink">♡</Text> */}
+          <Ionicons
+            name="cart-outline"
+            size={20}
+            color="#171815"
+          />
         </Pressable>
 
         <Pressable
