@@ -43,21 +43,19 @@ export async function fetchProductById(
 
   if (error) throw error;
 
-  console.log('SUPABASE PRODUCT:', data);
-console.log('SUPABASE SIZES:', data.sizes);
 
-const product = mapProduct(data);
 
-console.log('MAPPED PRODUCT:', product);
-console.log('MAPPED SIZES:', product.sizes);
+  const product = mapProduct(data);
 
-return product;
+
+
+  return product;
 
 }
 
 
 export async function searchProducts(searchTerm: string): Promise<Product[]> {
-   if (!supabase) {
+  if (!supabase) {
     throw new Error('Supabase is not configured.');
   }
 

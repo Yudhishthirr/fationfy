@@ -28,7 +28,7 @@ export default function ProfileScreen() {
     'Nova Member';
 
   const email = user?.email || 'No email available';
-  console.log('User:', user);
+  
   return (
     <SafeAreaView className="flex-1 bg-white">
       <ScrollView

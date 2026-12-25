@@ -36,7 +36,7 @@ export default function ProductDetailsScreen() {
 } = useWishlist();
 
   const [selectedSize, setSelectedSize] = useState<string | null>(null);
-  console.log('Selected Size:', selectedSize);
+  
 
 
 
