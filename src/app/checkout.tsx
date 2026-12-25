@@ -1,5 +1,5 @@
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -19,21 +19,29 @@ import {
 import { useCreateOrder } from '@/features/orders/hooks/useOrders';
 import { useWishlist } from '@/features/wishlist/hooks/useWishlist';
 
-import CheckoutDelivery, {
-  type DeliveryDetails,
-} from '@/features/checkout/components/CheckoutDelivery';
-
 import CheckoutPayment, {
   type PaymentMethod,
 } from '@/features/checkout/components/CheckoutPayment';
 
 import CheckoutOrderSummary from '@/features/checkout/components/CheckoutOrderSummary';
+import { useProfile } from '@/features/profile/hooks/useProfile';
+
+type DeliveryDetails = {
+  name: string;
+  phone: string;
+  address: string;
+  city: string;
+  state: string;
+  pincode: string;
+};
 
 export default function CheckoutScreen() {
   const insets = useSafeAreaInsets();
 
   const { data: items = [], isLoading } = useWishlist();
   const createOrderMutation = useCreateOrder();
+
+  const { getProfile } = useProfile();
 
   const [paymentMethod, setPaymentMethod] =
     useState<PaymentMethod>('card');
@@ -47,6 +55,48 @@ export default function CheckoutScreen() {
     pincode: '',
   });
 
+  const [isProfileLoading, setIsProfileLoading] = useState(true);
+
+  // Fetch profile and populate delivery details
+  useEffect(() => {
+    let isMounted = true;
+
+    const fetchProfile = async () => {
+      try {
+        const profile = await getProfile();
+
+        if (!isMounted || !profile) return;
+
+        setDelivery({
+          name: profile.full_name ?? '',
+          phone: profile.phonenumber ?? '',
+          address: profile.address ?? '',
+          city: profile.city ?? '',
+          state: profile.state ?? '',
+          pincode: profile.pincode ?? '',
+        });
+      } catch (error) {
+        console.log('Failed to fetch profile:', error);
+
+        Alert.alert(
+          'Profile Error',
+          'Unable to load your delivery details. Please try again.'
+        );
+      } finally {
+        if (isMounted) {
+          setIsProfileLoading(false);
+        }
+      }
+    };
+
+    fetchProfile();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [getProfile]);
+
+  // Calculate subtotal
   const subtotal = items.reduce(
     (total, item) =>
       total +
@@ -55,46 +105,45 @@ export default function CheckoutScreen() {
     0
   );
 
+  // Calculate total quantity
   const totalQuantity = items.reduce(
     (total, item) => total + Number(item.quantity || 1),
     0
   );
 
-  function handleDeliveryChange(
-    field: keyof DeliveryDetails,
-    value: string
-  ) {
-    setDelivery((previous) => ({
-      ...previous,
-      [field]: value,
-    }));
-  }
+  // Place order
+  const handlePlaceOrder = () => {
+    if (isProfileLoading) return;
 
-  function handlePlaceOrder() {
-    if (items.length === 0) {
-      Alert.alert('Your bag is empty', 'Add products before checkout.');
-      return;
-    }
+    const requiredFields = [
+      delivery.name,
+      delivery.phone,
+      delivery.address,
+      delivery.city,
+      delivery.state,
+      delivery.pincode,
+    ];
 
-    const hasMissingDetails = Object.values(delivery).some(
-      (value) => !value.trim()
-    );
-
-    if (hasMissingDetails) {
+    if (requiredFields.some((field) => !field.trim())) {
       Alert.alert(
-        'Delivery details required',
-        'Please complete all delivery address fields.'
+        'Incomplete Delivery Details',
+        'Please update your delivery details in your profile before placing an order.',
+        [
+          {
+            text: 'Edit Profile',
+            onPress: () => router.push('/address'),
+          },
+          {
+            text: 'Cancel',
+            style: 'cancel',
+          },
+        ]
       );
       return;
     }
 
-    if (!/^[0-9]{10}$/.test(delivery.phone.trim())) {
-      Alert.alert('Invalid phone number', 'Enter a valid 10-digit phone number.');
-      return;
-    }
-
-    if (!/^[0-9]{6}$/.test(delivery.pincode.trim())) {
-      Alert.alert('Invalid PIN code', 'Enter a valid 6-digit PIN code.');
+    if (items.length === 0) {
+      Alert.alert('Empty Cart', 'Please add products before ordering.');
       return;
     }
 
@@ -138,12 +187,14 @@ export default function CheckoutScreen() {
         },
       }
     );
-  }
+  };
 
-  if (isLoading) {
+  // Loading screen
+  if (isLoading || isProfileLoading) {
     return (
       <SafeAreaView className="flex-1 items-center justify-center bg-white">
         <ActivityIndicator size="large" color="#A3FF12" />
+
         <Text className="mt-3 text-xs text-nova-muted">
           Preparing your checkout...
         </Text>
@@ -170,7 +221,11 @@ export default function CheckoutScreen() {
               onPress={() => router.back()}
               className="h-10 w-10 items-center justify-center rounded-full bg-[#F2F2EE]"
             >
-              <Ionicons name="arrow-back" size={20} color="#171815" />
+              <Ionicons
+                name="arrow-back"
+                size={20}
+                color="#171815"
+              />
             </Pressable>
 
             <Text className="text-[21px] font-extrabold text-nova-ink">
@@ -179,7 +234,11 @@ export default function CheckoutScreen() {
           </View>
 
           <View className="h-9 w-9 items-center justify-center rounded-full bg-[#F2F2EE]">
-            <Ionicons name="lock-closed-outline" size={16} color="#171815" />
+            <Ionicons
+              name="lock-closed-outline"
+              size={16}
+              color="#171815"
+            />
           </View>
         </View>
 
@@ -198,11 +257,41 @@ export default function CheckoutScreen() {
           </Text>
         </View>
 
-        {/* Delivery */}
-        <CheckoutDelivery
-          value={delivery}
-          onChange={handleDeliveryChange}
-        />
+        {/* Delivery Details */}
+        <View className="mb-6 rounded-2xl border border-[#E8E8E3] p-4">
+          <View className="mb-3 flex-row items-center justify-between">
+            <View className="flex-row items-center gap-2">
+              <Ionicons
+                name="location-outline"
+                size={18}
+                color="#171815"
+              />
+
+              <Text className="text-base font-extrabold text-nova-ink">
+                Delivery Details
+              </Text>
+            </View>
+
+            <Pressable onPress={() => router.push('/address')}>
+              <Text className="text-xs font-bold text-nova-ink">
+                Edit Address
+              </Text>
+            </Pressable>
+          </View>
+
+          <Text className="text-sm font-semibold text-nova-ink">
+            {delivery.name}
+          </Text>
+
+          <Text className="mt-1 text-xs text-nova-muted">
+            {delivery.phone}
+          </Text>
+
+          <Text className="mt-2 text-xs leading-5 text-nova-muted">
+            {delivery.address}, {delivery.city}, {delivery.state} -{' '}
+            {delivery.pincode}
+          </Text>
+        </View>
 
         {/* Payment */}
         <CheckoutPayment
@@ -238,7 +327,11 @@ export default function CheckoutScreen() {
 
         <Pressable
           onPress={handlePlaceOrder}
-          disabled={createOrderMutation.isPending || items.length === 0}
+          disabled={
+            createOrderMutation.isPending ||
+            items.length === 0 ||
+            isProfileLoading
+          }
           className="h-[46px] flex-row items-center justify-center gap-2 rounded-xl bg-[#A3FF12]"
         >
           {createOrderMutation.isPending ? (
@@ -249,7 +342,11 @@ export default function CheckoutScreen() {
                 Place order · ₹{subtotal.toLocaleString('en-IN')}
               </Text>
 
-              <Ionicons name="arrow-forward" size={17} color="#171815" />
+              <Ionicons
+                name="arrow-forward"
+                size={17}
+                color="#171815"
+              />
             </>
           )}
         </Pressable>
