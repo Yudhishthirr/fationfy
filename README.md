@@ -1,56 +1,173 @@
-# Welcome to your Expo app 👋
+# NOVA — Modern Fashion E-Commerce App
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+NOVA is a modern mobile fashion e-commerce application built with **React Native and Expo**. It provides a clean, minimal shopping experience where users can discover fashion products, explore collections, search for products, manage their wishlist, and place orders.
 
-## Get started
+The application focuses on a premium user interface, smooth navigation, reusable components, and a scalable feature-based architecture.
 
-1. Install dependencies
+## App Preview
 
-   ```bash
-   npm install
-   ```
+The following image contains the NOVA application UI designs.
 
-2. Start the app
+![NOVA App UI](./assets/images/nova_app_design.svg)
 
-   ```bash
-   npx expo start
-   ```
+## Features
 
-In the output, you'll find options to open the app in a
+### Shopping Experience
+- Browse available fashion products.
+- Explore products through dedicated categories.
+- Discover trending and featured products.
+- Search products by name and description.
+- View detailed product information.
+- Select available product sizes.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+### Wishlist & Cart
+- Add products to your wishlist.
+- Manage selected products.
+- Select product sizes and quantities.
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+### User Profile
+- User authentication and session management.
+- View personal profile information.
+- Update delivery and contact details.
+- Manage saved addresses.
+- Securely log out.
 
-## Get a fresh project
+### Checkout & Orders
+- Manage delivery information.
+- Choose payment methods:
+  - Credit/Debit Card
+  - UPI
+  - Cash on Delivery (COD)
+- Place orders.
+- View order information and status.
 
-When you're ready, run:
+### Performance & Architecture
+- Server-side product pagination.
+- Debounced product search.
+- React Query for server-state management and caching.
+- Reusable UI components.
+- Feature-based project architecture.
 
-```bash
-npm run reset-project
+## Tech Stack
+
+| Technology | Purpose |
+|---|---|
+| React Native | Mobile application development |
+| Expo | Development and build platform |
+| TypeScript | Type safety |
+| Expo Router | File-based navigation |
+| NativeWind | Tailwind CSS styling |
+| Supabase | Backend, database and authentication |
+| PostgreSQL | Relational database |
+| TanStack Query | Data fetching and caching |
+| React Native Vector Icons | Iconography |
+
+## Project Structure
+
+The project follows a feature-based architecture to keep components, hooks, services, types, and business logic organized.
+
+```text
+src/
+├── app/
+│   └── (tabs)/
+│
+├── features/
+│   ├── auth/
+│   ├── categories/
+│   ├── checkout/
+│   ├── home/
+│   ├── orders/
+│   ├── products/
+│   ├── profile/
+│   └── wishlist/
+│
+├── lib/
+│
+└── providers/
+
+assets/
+└── images/
+    └── nova_app_design.svg
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+## Getting Started
 
-### Other setup steps
+### Prerequisites
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+Make sure you have installed:
 
-## Learn more
+- Node.js (LTS)
+- npm
+- Expo development environment
+- Android Studio or Xcode (optional)
 
-To learn more about developing your project with Expo, look at the following resources:
+### 1. Clone the Repository
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```bash
+git clone <YOUR_REPOSITORY_URL>
+```
 
-## Join the community
+### 2. Navigate to the Project
 
-Join our community of developers creating universal apps.
+```bash
+cd nova
+```
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+### 3. Install Dependencies
+
+```bash
+npm install
+```
+
+### 4. Configure Environment Variables
+
+Create a `.env` file in the project root and configure your Supabase credentials.
+
+```env
+EXPO_PUBLIC_SUPABASE_URL=your_supabase_project_url
+EXPO_PUBLIC_SUPABASE_KEY=your_supabase_anon_or_publishable_key
+```
+
+Never commit private service-role keys or other secrets to version control.
+
+### 5. Start the Development Server
+
+```bash
+npx expo start
+```
+
+You can run the application using:
+
+- Android Emulator
+- iOS Simulator
+- Expo Development Build
+
+## Development
+
+Start building by editing files inside the `src/app` directory.
+
+NOVA uses Expo Router for file-based navigation and a feature-based architecture for organizing application functionality.
+
+For development builds and platform-specific configuration, refer to the [Expo documentation](https://docs.expo.dev/).
+
+## Future Improvements
+
+Potential improvements for future releases include:
+
+- Payment gateway integration.
+- Push notifications.
+- Advanced product filtering and sorting.
+- Order tracking.
+- Product reviews and ratings.
+- Personalized product recommendations.
+- Improved search with additional filters.
+
+## License
+
+This project is currently developed as a personal software project. Licensing and distribution terms can be added when the project is ready for public release.
+
+---
+
+**Built with React Native, Expo, TypeScript, and Supabase.**
+
+*NOVA — Discover your style.*
