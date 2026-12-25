@@ -2,9 +2,13 @@ import type { Product } from '@/features/products/types/product.types';
 import { getSupabaseClient } from '@/lib/supabase';
 import { mapProduct } from '../mappers/product.mapper';
 
-export async function fetchProducts(): Promise<Product[]> {
-  const supabase = getSupabaseClient();
 
+
+
+
+const supabase = getSupabaseClient();
+
+export async function fetchProducts(): Promise<Product[]> {
   if (!supabase) {
     throw new Error('Supabase is not configured.');
   }
@@ -24,8 +28,6 @@ export async function fetchProducts(): Promise<Product[]> {
 export async function fetchProductById(
   productId: string,
 ): Promise<Product> {
-  const supabase = getSupabaseClient();
-
   if (!supabase) {
     throw new Error('Supabase is not configured.');
   }
@@ -49,4 +51,28 @@ console.log('MAPPED SIZES:', product.sizes);
 
 return product;
 
+}
+
+
+export async function searchProducts(searchTerm: string): Promise<Product[]> {
+   if (!supabase) {
+    throw new Error('Supabase is not configured.');
+  }
+
+  const term = searchTerm
+    .trim()
+    .replace(/[,%()\\]/g, ' ');
+
+  if (!term) return [];
+
+  const { data, error } = await supabase
+    .from('products')
+    .select('*')
+    .eq('is_active', true)
+    .or(`name.ilike.%${term}%,description.ilike.%${term}%`)
+    .order('created_at', { ascending: false });
+
+  if (error) throw error;
+
+  return (data ?? []).map((row) => mapProduct(row));
 }

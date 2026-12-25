@@ -9,7 +9,6 @@ import HomeHeader from '../components/HomeHeader';
 import type { Banner } from '@/features/banners/types/banner.types';
 import type { Category } from '@/features/categories/types/category.types';
 import type { Product } from '@/features/products/types/product.types';
-import CategoryList from '../components/CategoryList';
 
 
 
@@ -67,12 +66,12 @@ export default function HomeScreen({
           <HomeHeader />
 
           {/* <HomeSearchBar /> */}
-
-          <CategoryList
+          
+          {/* <CategoryList
             categories={categories}
             selectedCategory={selectedCategory}
             onSelectCategory={setSelectedCategory}
-          />
+          /> */}
 
           <HeroBanner banners={banners} />
         </View>
